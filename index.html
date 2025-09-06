@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriLens - Smart Nutrition Tracker</title>
+    <style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    background-size: cover;
+    min-height: 100vh;
+    color: #333;
+}
+
+.app-container {
+    max-width: 414px;
+    margin: 0 auto;
+    background: #fff;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+}
+
+.page {
+    display: none;
+    min-height: calc(100vh - 70px);
+    padding-bottom: 90px;
+}
+
+.page.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.header {
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    padding: 20px;
+    text-align: center;
+    color: white;
+    box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+    position: relative;
+}
+
+.header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    animation: pulse 4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 5px;
+    position: relative;
+    z-index: 1;
+}
+
+.logo img {
+    max-height: 40px;
+    object-fit: contain;
+}
+
+.tagline {
+    font-size: 14px;
+    opacity: 0.9;
+    position: relative;
+    z-index: 1;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    padding: 20px;
+    margin-top: -10px;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: -100%;
+    left: -100%;
+    width: 300%;
+    height: 300%;
+    background: linear-gradient(45deg, transparent, rgba(76, 175, 80, 0.1), transparent);
+    transition: all 0.6s;
+    transform: rotate(45deg);
+}
+
+.stat-card:hover::before {
+    top: -50%;
+    left: -50%;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+}
+
+.stat-number {
+    font-size: 24px;
+    font-weight: bold;
+    color: #4CAF50;
+    margin-bottom: 5px;
+    position: relative;
+    z-index: 1;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    position: relative;
+    z-index: 1;
+}
+
+.camera-section {
+    padding: 20px;
+    text-align: center;
+}
+
+.camera-button {
+    width: 120px;
+    height: 120px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    object-fit: contain;
+}
+
+.camera-button::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    transition: all 0.4s ease;
+    transform: translate(-50%, -50%);
+}
+
+.camera-button:hover::before {
+    width: 120%;
+    height: 120%;
+}
+
+.camera-button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 15px 40px rgba(255, 107, 107, 0.4);
+}
+
+.camera-text {
+    margin-top: 15px;
+    font-size: 16px;
+    color: #666;
+}
+
+.recent-meals {
+    padding: 20px;
+}
+
+.section-title {
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    color: #333;
+    position: relative;
+    padding-left: 15px;
+}
+
+.section-title::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 20px;
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    border-radius: 2px;
+}
+
+.meal-card {
+    background: white;
+    border-radius: 15px;
+    margin-bottom: 15px;
+    padding: 20px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.meal-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(135deg, #FF6B6B, #4CAF50, #2196F3);
+    transform: scaleY(0);
+    transition: transform 0.3s ease;
+    transform-origin: bottom;
+}
+
+.meal-card:hover::before {
+    transform: scaleY(1);
+}
+
+.meal-card:hover {
+    transform: translateX(5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+}
+
+.meal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.meal-name {
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.meal-time {
+    font-size: 12px;
+    color: #999;
+}
+
+.meal-nutrients {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+}
+
+.nutrient {
+    text-align: center;
+}
+
+.nutrient-value {
+    font-weight: bold;
+    color: #4CAF50;
+}
+
+.nutrient-label {
+    color: #666;
+    font-size: 12px;
+}
+
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 414px;
+    background: white;
+    padding: 15px 0;
+    box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+    backdrop-filter: blur(10px);
+}
+
+.nav-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    text-align: center;
+}
+
+.nav-item {
+    color: #666;
+    font-size: 24px;
+    padding: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.nav-item.active {
+    color: #4CAF50;
+    transform: scale(1.1);
+}
+
+.nav-item::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 3px;
+    background: #4CAF50;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+}
+
+.nav-item.active::after {
+    width: 30px;
+}
+
+.floating-add {
+    position: fixed;
+    bottom: 90px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #FF6B6B, #ee5a52);
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+    transition: all 0.3s ease;
+    z-index: 1000;
+}
+
+.floating-add:hover {
+    transform: scale(1.1) rotate(90deg);
+    box-shadow: 0 12px 35px rgba(255, 107, 107, 0.4);
+}
+
+.progress-ring {
+    transform: rotate(-90deg);
+    margin: 10px auto;
+}
+
+.progress-circle {
+    fill: none;
+    stroke: #e6e6e6;
+    stroke-width: 8;
+}
+
+.progress-bar {
+    fill: none;
+    stroke: #4CAF50;
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 314;
+    stroke-dashoffset: 235;
+    transition: stroke-dashoffset 0.5s ease;
+}
+
+.scan-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.9);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.scan-frame {
+    width: 250px;
+    height: 250px;
+    border: 2px solid #4CAF50;
+    border-radius: 15px;
+    position: relative;
+    animation: scanPulse 2s ease-in-out infinite;
+}
+
+@keyframes scanPulse {
+    0%, 100% { border-color: #4CAF50; box-shadow: 0 0 20px rgba(76, 175, 80, 0.3); }
+    50% { border-color: #81C784; box-shadow: 0 0 30px rgba(76, 175, 80, 0.6); }
+}
+
+.scan-text {
+    color: white;
+    margin-top: 20px;
+    font-size: 18px;
+    text-align: center;
+}
+
+.close-scan {
+    color: white;
+    font-size: 30px;
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    cursor: pointer;
+    z-index: 2001;
+}
+
+/* Analytics Page Styles */
+.chart-container {
+    background: white;
+    margin: 20px;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.chart-title {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.chart {
+    height: 200px;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    font-size: 14px;
+}
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    padding: 20px;
+}
+
+.metric-card {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.metric-value {
+    font-size: 24px;
+    font-weight: bold;
+    color: #4CAF50;
+    margin-bottom: 5px;
+}
+
+.metric-label {
+    font-size: 12px;
+    color: #666;
+    text-transform: uppercase;
+}
+
+/* Goals Page Styles */
+.goal-card {
+    background: white;
+    margin: 15px 20px;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.goal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.goal-title {
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.goal-target {
+    font-size: 12px;
+    color: #999;
+}
+
+.progress-bar-container {
+    background: #e6e6e6;
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    border-radius: 5px;
+    transition: width 0.5s ease;
+}
+
+.progress-text {
+    font-size: 12px;
+    color: #666;
+    text-align: right;
+}
+
+/* Profile Page Styles */
+.profile-header {
+    text-align: center;
+    padding: 30px 20px;
+    background: white;
+    margin: 20px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    position: relative;
+}
+
+.profile-avatar {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    color: white;
+    margin: 0 auto 15px;
+}
+
+.profile-name {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.profile-stats {
+    font-size: 14px;
+    color: #666;
+}
+
+.logout-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    padding: 8px 16px;
+    font-size: 14px;
+}
+
+.settings-list {
+    margin: 20px;
+}
+
+.setting-item {
+    background: white;
+    margin-bottom: 10px;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.setting-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.setting-label {
+    font-weight: 500;
+}
+
+.setting-icon {
+    color: #4CAF50;
+    font-size: 18px;
+}
+
+/* Modal Styles */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 3000;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.modal-content {
+    background: white;
+    width: 90%;
+    max-width: 350px;
+    border-radius: 20px;
+    padding: 30px;
+    text-align: center;
+    position: relative;
+}
+
+.modal-title {
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.modal-body {
+    margin-bottom: 20px;
+    color: #666;
+    line-height: 1.5;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 25px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: #4CAF50;
+    color: white;
+}
+
+.btn-secondary {
+    background: #e0e0e0;
+    color: #666;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.food-form {
+    text-align: left;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+    color: #333;
+}
+
+.form-input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 14px;
+    transition: border-color 0.3s ease;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #4CAF50;
+}
+
+@media (max-width: 375px) {
+    .stats-grid, .analytics-grid {
+        gap: 10px;
+        padding: 15px;
+    }
+    
+    .stat-card, .metric-card {
+        padding: 15px;
+    }
+    
+    .camera-button {
+        width: 100px;
+        height: 100px;
+        font-size: 35px;
+    }
+
+    .app-container {
+        max-width: 100%;
+        margin: 0 10px;
+    }
+
+    .header {
+        padding: 15px 10px;
+    }
+
+.logo img {
+    max-height: 40px;
+    object-fit: contain;
+}
+
+    .tagline {
+        font-size: 12px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 10px;
+    }
+
+    .stat-card {
+        padding: 15px;
+        font-size: 14px;
+    }
+
+    .bottom-nav {
+        max-width: 100%;
+        padding: 10px 0;
+    }
+
+    .nav-item {
+        font-size: 20px;
+        padding: 8px;
+    }
+
+    .floating-add {
+        width: 50px;
+        height: 50px;
+        font-size: 20px;
+        bottom: 70px;
+        right: 15px;
+    }
+
+    .meal-card {
+        padding: 15px;
+        font-size: 14px;
+    }
+
+    .modal-content {
+        width: 95%;
+        max-width: none;
+        padding: 20px;
+    }
+
+    .modal-title {
+        font-size: 18px;
+    }
+
+    .modal-body {
+        font-size: 14px;
+    }
+}
+</style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Home Page -->
+        <div class="page active" id="homePage">
+            <div class="header">
+                <div class="logo"><img src="assets/nutrilens text.png" alt="NutriLens Logo" style="max-height: 40px; object-fit: contain;"></div>
+                <div class="tagline">Smart Nutrition Analysis</div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card" onclick="showDetails('calories')">
+                    <svg class="progress-ring" width="80" height="80">
+                        <circle class="progress-circle" cx="40" cy="40" r="30"></circle>
+                        <circle class="progress-bar" cx="40" cy="40" r="30" id="calorieProgress"></circle>
+                    </svg>
+                    <div class="stat-number" id="calorieCount">1,847</div>
+                    <div class="stat-label">Calories Today</div>
+                </div>
+                <div class="stat-card" onclick="showDetails('goal')">
+                    <div class="stat-number" id="goalPercent">73%</div>
+                    <div class="stat-label">Daily Goal</div>
+                </div>
+                <div class="stat-card" onclick="showDetails('protein')">
+                    <div class="stat-number" id="proteinCount">142g</div>
+                    <div class="stat-label">Protein</div>
+                </div>
+                <div class="stat-card" onclick="showDetails('fat')">
+                    <div class="stat-number" id="fatCount">67g</div>
+                    <div class="stat-label">Fat</div>
+                </div>
+            </div>
+            
+            <div class="camera-section">
+                <img src="assets/Nutrilens logo.png" alt="Scan Food" class="camera-button" onclick="startScan()">
+                <div class="camera-text">Scan your food</div>
+            </div>
+            
+            <div class="recent-meals">
+                <h2 class="section-title">Recent Meals</h2>
+                <div id="mealsList"></div>
+            </div>
+        </div>
+        
+        <!-- Analytics Page -->
+        <div class="page" id="analyticsPage">
+            <div class="header">
+                <div class="logo">📊 Analytics</div>
+                <div class="tagline">Your nutrition insights</div>
+            </div>
+            
+            <div class="analytics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">7</div>
+                    <div class="metric-label">Day Streak</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">92%</div>
+                    <div class="metric-label">Goal Hit Rate</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">15</div>
+                    <div class="metric-label">Foods Scanned</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">2.1k</div>
+                    <div class="metric-label">Avg Calories</div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-title">Weekly Calorie Intake</div>
+                <div class="chart">📈 Interactive chart coming soon</div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-title">Macronutrient Breakdown</div>
+                <div class="chart">🥧 Pie chart visualization</div>
+            </div>
+        </div>
+        
+        <!-- Goals Page -->
+        <div class="page" id="goalsPage">
+            <div class="header">
+                <div class="logo">🎯 Goals</div>
+                <div class="tagline">Track your progress</div>
+            </div>
+
+            <div class="goal-card">
+                <div class="goal-header">
+                    <div class="goal-title">Daily Calorie Goal</div>
+                    <div class="goal-target">2,000 / 2,500 cal</div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-fill" style="width: 80%;"></div>
+                </div>
+                <div class="progress-text">80% Complete</div>
+            </div>
+
+            <div class="goal-card">
+                <div class="goal-header">
+                    <div class="goal-title">Protein Intake</div>
+                    <div class="goal-target">150 / 180g</div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-fill" style="width: 83%;"></div>
+                </div>
+                <div class="progress-text">83% Complete</div>
+            </div>
+
+            <div class="goal-card">
+                <div class="goal-header">
+                    <div class="goal-title">Water Intake</div>
+                    <div class="goal-target">6 / 8 glasses</div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-fill" style="width: 75%;"></div>
+                </div>
+                <div class="progress-text">75% Complete</div>
+            </div>
+        </div>
+
+        <!-- Profile Page -->
+        <div class="page" id="profilePage">
+            <div class="header">
+                <div class="logo">👤 Profile</div>
+                <div class="tagline">Manage your account</div>
+            </div>
+
+            <div class="profile-header">
+                <div class="profile-avatar">JD</div>
+            <div class="profile-name" id="profileName">John Doe</div>
+            <div class="profile-stats">Member since Jan 2024</div>
+            <button class="btn btn-secondary logout-btn" onclick="logout()">Logout</button>
+        </div>
+
+            <div class="settings-list">
+                <div class="setting-item" onclick="showSettings('account')">
+                    <div class="setting-label">Account Settings</div>
+                    <div class="setting-icon">⚙️</div>
+                </div>
+                <div class="setting-item" onclick="showSettings('notifications')">
+                    <div class="setting-label">Notifications</div>
+                    <div class="setting-icon">🔔</div>
+                </div>
+                <div class="setting-item" onclick="showSettings('privacy')">
+                    <div class="setting-label">Privacy & Security</div>
+                    <div class="setting-icon">🔒</div>
+                </div>
+                <div class="setting-item" onclick="showSettings('help')">
+                    <div class="setting-label">Help & Support</div>
+                    <div class="setting-icon">❓</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-grid">
+                <div class="nav-item active" onclick="switchPage('homePage')">🏠</div>
+                <div class="nav-item" onclick="switchPage('analyticsPage')">📊</div>
+                <div class="nav-item" onclick="switchPage('goalsPage')">🎯</div>
+                <div class="nav-item" onclick="switchPage('profilePage')">👤</div>
+            </div>
+        </div>
+
+        <!-- Floating Add Button -->
+        <button class="floating-add" onclick="showAddMealModal()">+</button>
+
+        <!-- Scan Overlay -->
+        <div class="scan-overlay" id="scanOverlay">
+            <div class="scan-frame"></div>
+            <div class="scan-text">Scanning food...</div>
+            <div class="close-scan" onclick="closeScan()">×</div>
+        </div>
+
+        <!-- Modal -->
+        <div class="modal" id="mealModal">
+            <div class="modal-content">
+                <div class="modal-title">Add New Meal</div>
+                <div class="modal-body">
+                    <form class="food-form" id="foodForm">
+                        <div class="form-group">
+                            <label class="form-label" for="foodName">Food Name</label>
+                            <input type="text" class="form-input" id="foodName" placeholder="Enter food name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="calories">Calories</label>
+                            <input type="number" class="form-input" id="calories" placeholder="Enter calories" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="protein">Protein (g)</label>
+                            <input type="number" class="form-input" id="protein" placeholder="Enter protein" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="fat">Fat (g)</label>
+                            <input type="number" class="form-input" id="fat" placeholder="Enter fat" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-buttons">
+                    <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button class="btn btn-primary" onclick="addMeal()">Add Meal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication on page load
+        if (!localStorage.getItem('nutrilens_logged_in') || localStorage.getItem('nutrilens_logged_in') !== 'true') {
+            window.location.href = 'login.html';
+        }
+
+        // Page Navigation
+        function switchPage(pageId, event) {
+            const pages = document.querySelectorAll('.page');
+            const navItems = document.querySelectorAll('.nav-item');
+
+            pages.forEach(page => page.classList.remove('active'));
+            navItems.forEach(item => item.classList.remove('active'));
+
+            document.getElementById(pageId).classList.add('active');
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+        }
+
+        // Scan Functionality
+        function startScan() {
+            document.getElementById('scanOverlay').style.display = 'flex';
+            setTimeout(() => {
+                closeScan();
+                showAddMealModal();
+            }, 3000);
+        }
+
+        function closeScan() {
+            document.getElementById('scanOverlay').style.display = 'none';
+        }
+
+        // Modal Functions
+        function showAddMealModal() {
+            document.getElementById('mealModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('mealModal').style.display = 'none';
+            document.getElementById('foodForm').reset();
+        }
+
+        // Add Meal Function
+        function addMeal() {
+            const foodName = document.getElementById('foodName').value;
+            const calories = document.getElementById('calories').value;
+            const protein = document.getElementById('protein').value;
+            const fat = document.getElementById('fat').value;
+
+            if (!foodName || !calories || !protein || !fat) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            // Update stats
+            const currentCalories = parseInt(document.getElementById('calorieCount').textContent.replace(',', ''));
+            const newCalories = currentCalories + parseInt(calories);
+            document.getElementById('calorieCount').textContent = newCalories.toLocaleString();
+
+            const currentProtein = parseInt(document.getElementById('proteinCount').textContent);
+            const newProtein = currentProtein + parseInt(protein);
+            document.getElementById('proteinCount').textContent = newProtein + 'g';
+
+            const currentFat = parseInt(document.getElementById('fatCount').textContent);
+            const newFat = currentFat + parseInt(fat);
+            document.getElementById('fatCount').textContent = newFat + 'g';
+
+            // Add to meals list
+            const mealsList = document.getElementById('mealsList');
+            const mealCard = document.createElement('div');
+            mealCard.className = 'meal-card';
+            mealCard.innerHTML = `
+                <div class="meal-header">
+                    <div class="meal-name">${foodName}</div>
+                    <div class="meal-time">Just now</div>
+                </div>
+                <div class="meal-nutrients">
+                    <div class="nutrient">
+                        <div class="nutrient-value">${calories}</div>
+                        <div class="nutrient-label">Cal</div>
+                    </div>
+                    <div class="nutrient">
+                        <div class="nutrient-value">${protein}g</div>
+                        <div class="nutrient-label">Protein</div>
+                    </div>
+                    <div class="nutrient">
+                        <div class="nutrient-value">${fat}g</div>
+                        <div class="nutrient-label">Fat</div>
+                    </div>
+                </div>
+            `;
+            mealsList.insertBefore(mealCard, mealsList.firstChild);
+
+            closeModal();
+        }
+
+        // Show Details Function
+        function showDetails(type) {
+            let message = '';
+            switch(type) {
+                case 'calories':
+                    message = 'You have consumed 1,847 calories today out of your 2,500 calorie goal.';
+                    break;
+                case 'goal':
+                    message = 'You are 73% towards your daily nutrition goal!';
+                    break;
+                case 'protein':
+                    message = 'Protein intake: 142g. Recommended: 150-180g per day.';
+                    break;
+                case 'fat':
+                    message = 'Fat intake: 67g. Keep it balanced for optimal health.';
+                    break;
+            }
+            alert(message);
+        }
+
+        // Settings Function
+        function showSettings(type) {
+            let message = '';
+            switch(type) {
+                case 'account':
+                    message = 'Account settings coming soon!';
+                    break;
+                case 'notifications':
+                    message = 'Notification settings coming soon!';
+                    break;
+                case 'privacy':
+                    message = 'Privacy settings coming soon!';
+                    break;
+                case 'help':
+                    message = 'Help & Support coming soon!';
+                    break;
+            }
+            alert(message);
+        }
+
+        // Logout Function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load sample meals
+            loadSampleMeals();
+
+            // Set profile name from logged in username
+            const username = localStorage.getItem('nutrilens_username');
+            if (username) {
+                const profileNameElem = document.getElementById('profileName');
+                if (profileNameElem) {
+                    profileNameElem.textContent = username;
+                }
+            }
+        });
+
+        function loadSampleMeals() {
+            const mealsList = document.getElementById('mealsList');
+            const sampleMeals = [
+                { name: 'Grilled Chicken Salad', time: '12:30 PM', cal: 450, protein: 35, fat: 15 },
+                { name: 'Greek Yogurt', time: '8:00 AM', cal: 150, protein: 15, fat: 5 },
+                { name: 'Banana', time: '10:00 AM', cal: 105, protein: 1, fat: 0 }
+            ];
+
+            sampleMeals.forEach(meal => {
+                const mealCard = document.createElement('div');
+                mealCard.className = 'meal-card';
+                mealCard.innerHTML = `
+                    <div class="meal-header">
+                        <div class="meal-name">${meal.name}</div>
+                        <div class="meal-time">${meal.time}</div>
+                    </div>
+                    <div class="meal-nutrients">
+                        <div class="nutrient">
+                            <div class="nutrient-value">${meal.cal}</div>
+                            <div class="nutrient-label">Cal</div>
+                        </div>
+                        <div class="nutrient">
+                            <div class="nutrient-value">${meal.protein}g</div>
+                            <div class="nutrient-label">Protein</div>
+                        </div>
+                        <div class="nutrient">
+                            <div class="nutrient-value">${meal.fat}g</div>
+                            <div class="nutrient-label">Fat</div>
+                        </div>
+                    </div>
+                `;
+                mealsList.appendChild(mealCard);
+            });
+        }
+    </script>
+</body>
+</html>
+            

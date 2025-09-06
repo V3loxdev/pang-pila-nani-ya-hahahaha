@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NutriLens Login</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    background-size: cover;
+    min-height: 100vh;
+    color: #333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+body::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.1); }
+}
+
+.login-container {
+    background: #fff;
+    padding: 40px 30px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1), 0 0 20px rgba(76, 175, 80, 0.1);
+    position: relative;
+    animation: slideIn 0.5s ease-out;
+}
+
+@keyframes slideIn {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.logo {
+    max-height: 50px;
+    margin-bottom: 20px;
+}
+
+.login-header h1 {
+    font-size: 24px;
+    color: #4CAF50;
+    margin-bottom: 10px;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+    color: #333;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 16px;
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #4CAF50;
+}
+
+.btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 25px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 16px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #45a049, #4CAF50);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+}
+
+.signup-link {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+    color: #666;
+}
+
+.signup-link a,
+.login-link a {
+    color: #4CAF50;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.signup-link a:hover,
+.login-link a:hover {
+    color: #45a049;
+    text-decoration: underline;
+}
+
+.signup-container {
+    display: none;
+    background: #fff;
+    padding: 40px 30px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1), 0 0 20px rgba(76, 175, 80, 0.1);
+    position: relative;
+    animation: slideIn 0.5s ease-out;
+}
+
+.login-link {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+    color: #666;
+}
+
+.error-message {
+    color: #f44336;
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+@media (max-width: 375px) {
+    .login-container {
+        padding: 30px 20px;
+    }
+    .login-header h1 {
+        font-size: 20px;
+    }
+}
+
+</style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <img src="assets/nutrilens text.png" alt="NutriLens Logo" class="logo" />
+            <h1>Login to NutriLens</h1>
+        </div>
+        <form id="loginForm" class="login-form">
+            <div class="form-group">
+                <label for="username">Email or Username</label>
+                <input type="text" id="username" name="username" placeholder="Enter your email or username" required />
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter your password" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Login</button>
+        </form>
+        <div class="signup-link">
+            <p>Don't have an account? <a href="#" id="signupLink">Sign up</a></p>
+        </div>
+        <div id="errorMessage" class="error-message"></div>
+    </div>
+
+    <div class="signup-container" style="display:none;">
+        <div class="login-header">
+            <img src="assets/nutrilens text.png" alt="NutriLens Logo" class="logo" />
+            <h1>Sign Up for NutriLens</h1>
+        </div>
+        <form id="signupForm" class="login-form">
+            <div class="form-group">
+                <label for="signupUsername">Username</label>
+                <input type="text" id="signupUsername" name="signupUsername" placeholder="Choose a username" required />
+            </div>
+            <div class="form-group">
+                <label for="signupEmail">Email</label>
+                <input type="email" id="signupEmail" name="signupEmail" placeholder="Enter your email" required />
+            </div>
+            <div class="form-group">
+                <label for="signupPassword">Password</label>
+                <input type="password" id="signupPassword" name="signupPassword" placeholder="Create a password" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Sign Up</button>
+        </form>
+        <div class="login-link">
+            <p>Already have an account? <a href="#" id="loginLink">Login</a></p>
+        </div>
+        <div id="signupErrorMessage" class="error-message"></div>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const loginForm = document.getElementById('loginForm');
+    const errorMessage = document.getElementById('errorMessage');
+    const signupLink = document.getElementById('signupLink');
+    const signupContainer = document.querySelector('.signup-container');
+    const loginContainer = document.querySelector('.login-container');
+    const signupForm = document.getElementById('signupForm');
+    const signupErrorMessage = document.getElementById('signupErrorMessage');
+    const loginLink = document.getElementById('loginLink');
+
+    loginForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value.trim();
+        
+        if (!username || !password) {
+            errorMessage.textContent = 'Please fill in all fields.';
+            return;
+        }
+        
+        // Simple validation - in a real app, this would be server-side
+        if (username.length < 3 || password.length < 6) {
+            errorMessage.textContent = 'Invalid credentials. Username must be at least 3 characters, password at least 6.';
+            return;
+        }
+        
+        // Check if user exists and password matches
+        const users = JSON.parse(localStorage.getItem('nutrilens_users') || '{}');
+        if (!users[username] || users[username].password !== password) {
+            errorMessage.textContent = 'Invalid username or password.';
+            return;
+        }
+        
+        // Store login status
+        localStorage.setItem('nutrilens_logged_in', 'true');
+        localStorage.setItem('nutrilens_username', username);
+        
+        // Redirect to main app
+        window.location.href = 'index.html';
+    });
+
+    signupLink.addEventListener('click', function(e) {
+        e.preventDefault();
+        loginContainer.style.display = 'none';
+        signupContainer.style.display = 'block';
+        errorMessage.textContent = '';
+        signupErrorMessage.textContent = '';
+    });
+
+    loginLink.addEventListener('click', function(e) {
+        e.preventDefault();
+        signupContainer.style.display = 'none';
+        loginContainer.style.display = 'block';
+        errorMessage.textContent = '';
+        signupErrorMessage.textContent = '';
+    });
+
+    signupForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const signupUsername = document.getElementById('signupUsername').value.trim();
+        const signupEmail = document.getElementById('signupEmail').value.trim();
+        const signupPassword = document.getElementById('signupPassword').value.trim();
+
+        if (!signupUsername || !signupEmail || !signupPassword) {
+            signupErrorMessage.textContent = 'Please fill in all fields.';
+            return;
+        }
+
+        if (signupUsername.length < 3) {
+            signupErrorMessage.textContent = 'Username must be at least 3 characters.';
+            return;
+        }
+
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailPattern.test(signupEmail)) {
+            signupErrorMessage.textContent = 'Please enter a valid email address.';
+            return;
+        }
+
+        if (signupPassword.length < 6) {
+            signupErrorMessage.textContent = 'Password must be at least 6 characters.';
+            return;
+        }
+
+        // Save user data to localStorage (for demo purposes only)
+        const users = JSON.parse(localStorage.getItem('nutrilens_users') || '{}');
+        if (users[signupUsername]) {
+            signupErrorMessage.textContent = 'Username already exists.';
+            return;
+        }
+
+        users[signupUsername] = {
+            email: signupEmail,
+            password: signupPassword
+        };
+        localStorage.setItem('nutrilens_users', JSON.stringify(users));
+
+        alert('Sign up successful! You can now log in.');
+
+        signupContainer.style.display = 'none';
+        loginContainer.style.display = 'block';
+        signupForm.reset();
+        signupErrorMessage.textContent = '';
+    });
+});
+
+</script>
+</body>
+</html>
